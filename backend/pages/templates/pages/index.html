@@ -1,0 +1,44 @@
+{% extends "pages/base.html" %}
+
+{% block title %}Пульс — список страниц{% endblock %}
+
+{% block content %}
+  <h1>Страницы приложения <span class="zh">页面清单</span></h1>
+  <p class="lead">
+    Все маршруты мобильного приложения «Пульс». Каждая ссылка открывает прототип
+    представления с описанием экрана и соответствующими методами API.
+  </p>
+
+  <div class="card note">
+    Мобильный клиент работает с JSON API по адресу <code>/api/</code>;
+    эти страницы — серверные прототипы экранов для документации и защиты проекта.
+    Всего маршрутов: <b>{{ page_count }}</b>.
+  </div>
+
+  <div class="card table-card">
+    <table>
+      <thead>
+        <tr>
+          <th class="num">№</th>
+          <th>Страница</th>
+          <th>Адрес</th>
+          <th>Представление</th>
+          <th>API</th>
+          <th>Описание</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td class="num">{{ forloop.counter }}</td>
+            <td><a href="{{ item.url }}"><b>{{ item.page.title_ru }}</b></a></td>
+            <td><code>{{ item.page.path }}</code></td>
+            <td><code>{{ item.page.view }}</code></td>
+            <td><code>{{ item.page.api }}</code></td>
+            <td>{{ item.page.description }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

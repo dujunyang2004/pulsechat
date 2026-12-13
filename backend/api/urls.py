@@ -1,0 +1,61 @@
+"""API routes. All paths are relative to ``/api/``."""
+
+from django.urls import path
+
+from .views import (
+    ChatDetailView,
+    ChatListCreateView,
+    ChatSyncView,
+    ContactDetailView,
+    ContactListView,
+    GroupDetailView,
+    GroupLeaveView,
+    GroupListCreateView,
+    GroupMessageListCreateView,
+    GroupReadView,
+    GroupSyncView,
+    HealthView,
+    LoginView,
+    LogoutView,
+    MeView,
+    MessageDetailView,
+    MessageListCreateView,
+    PasswordChangeView,
+    ReadView,
+    RegisterView,
+    TypingView,
+    UserSearchView,
+)
+
+urlpatterns = [
+    path("health/", HealthView.as_view(), name="health"),
+    path("auth/register/", RegisterView.as_view(), name="auth-register"),
+    path("auth/login/", LoginView.as_view(), name="auth-login"),
+    path("auth/logout/", LogoutView.as_view(), name="auth-logout"),
+    path("me/", MeView.as_view(), name="me"),
+    path("me/password/", PasswordChangeView.as_view(), name="me-password"),
+    path("users/search/", UserSearchView.as_view(), name="users-search"),
+    path("contacts/", ContactListView.as_view(), name="contacts"),
+    path("contacts/<int:user_id>/", ContactDetailView.as_view(), name="contact-detail"),
+    path("chats/", ChatListCreateView.as_view(), name="chats"),
+    path("chats/<int:chat_id>/", ChatDetailView.as_view(), name="chat-detail"),
+    path(
+        "chats/<int:chat_id>/messages/",
+        MessageListCreateView.as_view(),
+        name="chat-messages",
+    ),
+    path("chats/<int:chat_id>/read/", ReadView.as_view(), name="chat-read"),
+    path("chats/<int:chat_id>/typing/", TypingView.as_view(), name="chat-typing"),
+    path("chats/<int:chat_id>/sync/", ChatSyncView.as_view(), name="chat-sync"),
+    path("messages/<int:message_id>/", MessageDetailView.as_view(), name="message-detail"),
+    path("groups/", GroupListCreateView.as_view(), name="groups"),
+    path("groups/<int:group_id>/", GroupDetailView.as_view(), name="group-detail"),
+    path(
+        "groups/<int:group_id>/messages/",
+        GroupMessageListCreateView.as_view(),
+        name="group-messages",
+    ),
+    path("groups/<int:group_id>/sync/", GroupSyncView.as_view(), name="group-sync"),
+    path("groups/<int:group_id>/read/", GroupReadView.as_view(), name="group-read"),
+    path("groups/<int:group_id>/leave/", GroupLeaveView.as_view(), name="group-leave"),
+]

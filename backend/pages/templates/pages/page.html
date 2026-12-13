@@ -1,0 +1,52 @@
+{% extends "pages/base.html" %}
+
+{% block title %}{{ page.title_ru }} — прототип{% endblock %}
+
+{% block content %}
+  <a class="crumbs" href="{% url 'page-index' %}">← Все страницы</a>
+
+  <h1>{{ page.title_ru }} <span class="zh">{{ page.title_zh }}</span></h1>
+
+  <div class="chips">
+    <span class="chip proto">прототип представления</span>
+    <span class="chip">URL <b><code>{{ page.path }}</code></b></span>
+    <span class="chip">view <b><code>{{ page.view }}</code></b></span>
+    <span class="chip">GET</span>
+    {% if object_id %}<span class="chip">id <b>{{ object_id }}</b></span>{% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Назначение экрана</h2>
+    <p style="margin:0">{{ page.description }}</p>
+  </div>
+
+  <div class="card">
+    <h2>Схема экрана</h2>
+    <div class="wireframe">
+      {% for block in page.blocks %}
+        <div class="block">{{ block }}</div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Данные</h2>
+    {% if page.api == "—" %}
+      <p style="margin:0">Страница не обращается к API.</p>
+    {% else %}
+      <p style="margin:0 0 8px">Экран получает данные из:</p>
+      <p style="margin:0"><code>{{ page.api }}</code></p>
+    {% endif %}
+  </div>
+
+  <div class="card note">
+    Это <b>прототип</b>: представление возвращает статическую схему экрана, а не
+    рабочий интерфейс. Реальный клиент — мобильное приложение на React Native,
+    которое использует JSON API <code>/api/</code>.
+  </div>
+
+  <div class="btns">
+    <a class="btn" href="{% url 'page-index' %}">Все страницы</a>
+    <a class="btn secondary" href="/api/">API</a>
+  </div>
+{% endblock %}

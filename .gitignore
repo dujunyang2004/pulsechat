@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.sqlite3
+db.sqlite3
+.venv/
+.pylibs/
+staticfiles/
+
+# Env
+.env
+
+# Node / RN
+node_modules/
+npm-debug.log
+yarn-error.log
+.metro-health-check*
+*.bundle
+*.jsbundle
+
+# Android
+mobile/android/.gradle/
+mobile/android/app/build/
+mobile/android/build/
+mobile/android/local.properties
+*.keystore
+!mobile/android/app/debug.keystore
+*.apk
+*.aab
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local scratch
+.tmp/

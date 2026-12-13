@@ -1,0 +1,21 @@
+pluginManagement { includeBuild("../node_modules/@react-native/gradle-plugin") }
+plugins { id("com.facebook.react.settings") }
+extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autolinkLibrariesFromCommand() }
+rootProject.name = 'PulseChat'
+include ':app'
+includeBuild('../node_modules/@react-native/gradle-plugin')
+
+// Dependency repositories are pinned here so the build behaves the same on
+// slow/unreliable links. Maven Central is mirrored (Aliyun) and stays last as a
+// fallback; Google's Maven serves the AndroidX/AGP artifacts.
+// The React Native Maven mirror is disabled in gradle.properties because it is
+// unreachable from some networks - react-android is published to Maven Central.
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+    repositories {
+        google()
+        maven { url = uri("https://maven.aliyun.com/repository/central") }
+        maven { url = uri("https://maven.aliyun.com/repository/google") }
+        mavenCentral()
+    }
+}
