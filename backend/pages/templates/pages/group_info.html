@@ -1,0 +1,36 @@
+{% extends "pages/base.html" %}
+
+{% block title %}{{ group.title }} — о группе{% endblock %}
+
+{% block content %}
+  <a class="crumbs" href="{% url 'page-group-chat' group.id %}?as={{ user.username }}">← {{ group.title }}</a>
+
+  <div class="chat-head">
+    <div class="avatar" style="background: {{ group.avatar_color }}">{{ group.initials }}</div>
+    <div>
+      <h1>{{ group.title }}</h1>
+      <div class="sub">{{ members|length }} участников · создана {{ group.created_at|date:"d.m.Y" }}</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Участники</h2>
+    {% for member in members %}
+      <div class="member-row">
+        <div class="avatar" style="background: {{ member.user.avatar_color }}">{{ member.user.initials }}</div>
+        <div class="list-main">
+          <div class="list-name">{{ member.user.display_name }}</div>
+          <div class="meta">@{{ member.user.username }}{% if member.user_id == group.owner_id %} · создатель{% endif %}</div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="card note">
+    {% if is_owner %}
+      Вы создатель группы: можете переименовать её или удалить.
+    {% else %}
+      Вы участник группы: можете выйти из неё.
+    {% endif %}
+  </div>
+{% endblock %}

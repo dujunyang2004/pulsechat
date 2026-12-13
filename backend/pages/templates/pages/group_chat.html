@@ -1,0 +1,30 @@
+{% extends "pages/base.html" %}
+
+{% block title %}{{ group.title }} — Пульс{% endblock %}
+
+{% block content %}
+  <a class="crumbs" href="{% url 'page-chats' %}?as={{ user.username }}">← Чаты</a>
+
+  <div class="chat-head">
+    <div class="avatar" style="background: {{ group.avatar_color }}">{{ group.initials }}</div>
+    <div>
+      <h1>{{ group.title }}</h1>
+      <div class="sub">
+        {{ members|length }} участников · владелец {{ group.owner.display_name }} ·
+        <a href="{% url 'page-group-info' group.id %}?as={{ user.username }}">о группе</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="bubbles">
+    {% for message in messages %}
+      <div class="bubble{% if message.sender_id == user.id %} mine{% endif %}">
+        {% if message.sender_id != user.id %}<div class="sender">{{ message.sender.display_name }}</div>{% endif %}
+        {{ message.text }}
+        <span class="meta">{{ message.created_at|date:"H:i" }}</span>
+      </div>
+    {% empty %}
+      <div class="empty">В группе пока нет сообщений.</div>
+    {% endfor %}
+  </div>
+{% endblock %}

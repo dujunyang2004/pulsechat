@@ -1,14 +1,14 @@
-"""Prototype views for every screen of the mobile app.
+﻿"""Prototype views for every screen of the mobile app.
 
-These are intentional stubs: the real product is the React Native client, so
-the Django side exposes one HTML page per screen with its route, description
-and a schematic layout. The JSON API lives in ``api`` and is documented next
-to each prototype (see ``registry.Page.api``).
+Most pages are static prototypes; the chat/contacts/groups pages are rendered
+from the database models to show how data is passed into templates.
 """
 
+from django.http import Http404
 from django.shortcuts import render
 from django.urls import reverse
 
+from . import services
 from .registry import PAGE_BY_KEY, PAGES
 
 
@@ -38,25 +38,17 @@ def index(request):
     )
 
 
-# -- prototypes -------------------------------------------------------------
+def _user(request):
+    return services.demo_user(request.GET.get("as"))
+
+
+# -- static prototypes ------------------------------------------------------
 def login_view(request):
     return _render(request, "login")
 
 
 def register_view(request):
     return _render(request, "register")
-
-
-def chats_view(request):
-    return _render(request, "chats")
-
-
-def chat_view(request, chat_id: int):
-    return _render(request, "chat", object_id=chat_id)
-
-
-def contacts_view(request):
-    return _render(request, "contacts")
 
 
 def search_view(request):
@@ -87,13 +79,91 @@ def new_group_view(request):
     return _render(request, "new_group")
 
 
+def about_view(request):
+    return _render(request, "about")
+
+
+# -- data-driven pages ------------------------------------------------------
+def chats_view(request):
+    user = _user(request)
+    return render(
+        request,
+        "pages/chats.html",
+        {
+            "active": "chats",
+            "page": PAGE_BY_KEY["chats"],
+            "user": user,
+            "items": services.chat_list(user) if user else [],
+            "demo_users": services.DEMO_NAMES,
+        },
+    )
+
+
+def chat_view(request, chat_id: int):
+    user = _user(request)
+    data = services.chat_detail(user, chat_id) if user else None
+    if data is None:
+        raise Http404("Чат не найден")
+    return render(
+        request,
+        "pages/chat.html",
+        {
+            "active": "chat",
+            "page": PAGE_BY_KEY["chat"],
+            "user": user,
+            "demo_users": services.DEMO_NAMES,
+            **data,
+        },
+    )
+
+
+def contacts_view(request):
+    user = _user(request)
+    return render(
+        request,
+        "pages/contacts.html",
+        {
+            "active": "contacts",
+            "page": PAGE_BY_KEY["contacts"],
+            "user": user,
+            "people": services.contact_list(user) if user else [],
+            "demo_users": services.DEMO_NAMES,
+        },
+    )
+
+
 def group_chat_view(request, group_id: int):
-    return _render(request, "group_chat", object_id=group_id)
+    user = _user(request)
+    data = services.group_detail(user, group_id) if user else None
+    if data is None:
+        raise Http404("Группа не найдена")
+    return render(
+        request,
+        "pages/group_chat.html",
+        {
+            "active": "group_chat",
+            "page": PAGE_BY_KEY["group_chat"],
+            "user": user,
+            "demo_users": services.DEMO_NAMES,
+            **data,
+        },
+    )
 
 
 def group_info_view(request, group_id: int):
-    return _render(request, "group_info", object_id=group_id)
+    user = _user(request)
+    data = services.group_detail(user, group_id) if user else None
+    if data is None:
+        raise Http404("Группа не найдена")
+    return render(
+        request,
+        "pages/group_info.html",
+        {
+            "active": "group_info",
+            "page": PAGE_BY_KEY["group_info"],
+            "user": user,
+            "demo_users": services.DEMO_NAMES,
+            **data,
+        },
+    )
 
-
-def about_view(request):
-    return _render(request, "about")

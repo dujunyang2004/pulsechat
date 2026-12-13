@@ -1,0 +1,34 @@
+{% extends "pages/base.html" %}
+
+{% block title %}{{ peer.display_name }} — Пульс{% endblock %}
+
+{% block content %}
+  <a class="crumbs" href="{% url 'page-chats' %}?as={{ user.username }}">← Чаты</a>
+
+  <div class="chat-head">
+    <div class="avatar" style="background: {{ peer.avatar_color }}">{{ peer.initials }}</div>
+    <div>
+      <h1>{{ peer.display_name }}</h1>
+      <div class="sub">
+        @{{ peer.username }} ·
+        {% if peer.is_online %}в сети{% else %}был(а) {{ peer.last_seen|date:"H:i" }}{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="bubbles">
+    {% for message in messages %}
+      <div class="bubble{% if message.sender_id == user.id %} mine{% endif %}">
+        {{ message.text }}
+        <span class="meta">
+          {{ message.created_at|date:"H:i" }}
+          {% if message.sender_id == user.id %}
+            · {% if message.read_at %}прочитано{% else %}отправлено{% endif %}
+          {% endif %}
+        </span>
+      </div>
+    {% empty %}
+      <div class="empty">Сообщений пока нет.</div>
+    {% endfor %}
+  </div>
+{% endblock %}

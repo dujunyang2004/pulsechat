@@ -1,0 +1,32 @@
+{% extends "pages/base.html" %}
+
+{% block title %}Контакты — Пульс{% endblock %}
+
+{% block content %}
+  <h1>Контакты <span class="zh">通讯录</span></h1>
+  <p class="lead">Адресная книга пользователя: модель Contact, связи owner → person.</p>
+
+  <div class="switch">
+    <span>Демо-пользователь:</span>
+    {% for name in demo_users %}
+      <a href="?as={{ name }}"{% if user.username == name %} class="on"{% endif %}>{{ name }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="list">
+    {% for person in people %}
+      <a class="list-row" href="{% url 'page-user' person.username %}">
+        <div class="avatar" style="background: {{ person.avatar_color }}">{{ person.initials }}</div>
+        <div class="list-main">
+          <div class="list-top">
+            <span class="list-name">{{ person.display_name }}</span>
+            <span class="list-time">{% if person.is_online %}в сети{% else %}{{ person.last_seen|date:"H:i" }}{% endif %}</span>
+          </div>
+          <div class="list-last">@{{ person.username }}{% if person.bio %} · {{ person.bio }}{% endif %}</div>
+        </div>
+      </a>
+    {% empty %}
+      <div class="empty">Контактов пока нет.</div>
+    {% endfor %}
+  </div>
+{% endblock %}
