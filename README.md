@@ -100,6 +100,7 @@ PulseChat/
     ├── api.md             # 接口说明
     ├── pages.md           # 页面清单与路由（作业用）
     ├── Страницы-приложения.docx  # 同一份清单的 Word 版
+    ├── Модели-приложения.docx    # 模型章节报告（ER 图 + 字段表）
     ├── data-model.md      # 数据模型
     ├── screens.md         # 页面说明（俄语，可直接放进报告）
     ├── demo-script.md     # 答辩演示脚本
