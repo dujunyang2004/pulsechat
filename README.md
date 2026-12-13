@@ -39,6 +39,12 @@
 | --- | --- |
 | ![](docs/screens/group-chat.png) | ![](docs/screens/group-info.png) |
 
+网页原型（Django 页面清单与登录页）：
+
+| 页面清单 `/` | 原型页 `/login/` |
+| --- | --- |
+| ![](docs/screens/web-index.png) | ![](docs/screens/web-login.png) |
+
 ---
 
 ## 技术栈

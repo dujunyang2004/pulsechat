@@ -5,7 +5,7 @@
 {% block content %}
   <h1>Страницы приложения <span class="zh">页面清单</span></h1>
   <p class="lead">
-    Все маршруты мобильного приложения «Пульс». Каждая ссылка открывает прототип
+    Все маршруты мобильного приложения «Пульс». Каждая карточка открывает прототип
     представления с описанием экрана и соответствующими методами API.
   </p>
 
@@ -15,30 +15,20 @@
     Всего маршрутов: <b>{{ page_count }}</b>.
   </div>
 
-  <div class="card table-card">
-    <table>
-      <thead>
-        <tr>
-          <th class="num">№</th>
-          <th>Страница</th>
-          <th>Адрес</th>
-          <th>Представление</th>
-          <th>API</th>
-          <th>Описание</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for item in items %}
-          <tr>
-            <td class="num">{{ forloop.counter }}</td>
-            <td><a href="{{ item.url }}"><b>{{ item.page.title_ru }}</b></a></td>
-            <td><code>{{ item.page.path }}</code></td>
-            <td><code>{{ item.page.view }}</code></td>
-            <td><code>{{ item.page.api }}</code></td>
-            <td>{{ item.page.description }}</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+  <div class="page-list">
+    {% for item in items %}
+      <a class="page-row" href="{{ item.url }}">
+        <div class="page-row-head">
+          <span class="num">{{ forloop.counter }}</span>
+          <b>{{ item.page.title_ru }}</b>
+          <code>{{ item.page.path }}</code>
+        </div>
+        <div class="page-row-desc">{{ item.page.description }}</div>
+        <div class="page-row-foot">
+          <span>view: <code>{{ item.page.view }}</code></span>
+          <span>API: <code>{{ item.page.api }}</code></span>
+        </div>
+      </a>
+    {% endfor %}
   </div>
 {% endblock %}
