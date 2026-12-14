@@ -113,6 +113,8 @@ PulseChat/
     ├── Задание-2-Верстка.pdf     # 同一份作业的 PDF
     ├── Задание-3-Подключение-к-серверу.docx  # 连接服务器：API、请求与日志
     ├── Задание-3-Подключение-к-серверу.pdf   # 同一份作业的 PDF
+    ├── Задание-4-Redux.docx      # Redux Toolkit 作业：стор, слайсы, RTK Query
+    ├── Задание-4-Redux.pdf       # 同一份作业的 PDF
     ├── screens/wireframes/       # 线框图 PNG（12 张 + карта экранов）
     ├── APK-установка.md          # APK 安装说明
     ├── data-model.md      # 数据模型
