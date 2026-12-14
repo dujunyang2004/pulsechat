@@ -1,134 +1,118 @@
-# Пульс (PulseChat)
+# Пульс (PulseChat) · «Пульс» (PulseChat)
 
-课程项目 **ПРИк-223** 的移动端即时通讯应用：Django REST 后端 + React Native 客户端。
-本项目在原文档的 5 个基础页面（登录、联系人、聊天、添加联系人、设置）之上扩展为 **13 个页面**，
-并补齐了消息回执、正在输入、未读角标、深色主题、历史分页等真实产品能力。
+**Русский** · **中文**
+
+Учебный проект группы **ПРИк-223**: мобильный мессенджер «Пульс» — приложение на
+React Native и собственный API-сервер на Django + Django REST Framework.
+В приложении 16 экранов: вход и регистрация, личные и групповые чаты, контакты,
+поиск людей, профили, настройки, тема и двуязычный интерфейс RU · 中文.
+
+> **中文说明：** «Пульс»（ПРИк-223 课程项目）是一个移动聊天应用：React Native 客户端
+> + Django REST Framework 服务器。共 16 个界面：登录/注册、单聊与群聊、联系人、找人、
+> 资料、设置、主题，界面支持俄语/中文双语。后端使用 SQLite、Token 认证和短轮询（2,5 / 5 秒）。
 
 ---
 
-## 功能概览
+## Возможности · 功能
 
-| 模块 | 能力 |
+| Модуль · 模块 | Возможности · 功能 |
 | --- | --- |
-| 认证 | 注册（用户名规则 + 密码强度校验）、登录、Token 认证、改密码后令牌轮换、退出登录 |
-| 会话 | 聊天列表（未读角标、最后一条消息、时间、本地搜索）、下拉刷新、5 秒轮询 |
-| 聊天 | 消息气泡、日期分隔、`✓/✓✓` 已读回执、对方正在输入、历史分页、长按删除、失败重发、滚动到底部 |
-| 群聊 | 新建群（群名 + 勾选联系人）、群消息、发送者名字、`✓✓ 已读人数/总人数`、改群名、退群/解散 |
-| 联系人 | 通讯录（按首字母分组、在线状态）、按用户名/昵称搜索、添加/删除联系人 |
-| 个人 | 资料页、编辑资料（昵称、简介、头像色）、修改密码、关于页 |
-| 体验 | 启动页、深色/浅色/跟随系统、**俄中双语界面**、空态/错误态/离线重试 |
+| Аутентификация · 认证 | Регистрация (правила имени и пароля), вход, Token-аутентификация, смена пароля с ротацией токена, выход · 注册、登录、Token 认证、改密码后令牌轮换、退出 |
+| Чаты · 单聊 | Список чатов с непрочитанными, последним сообщением, временем и поиском; обновление по 5 с; групповые чаты · 聊天列表（未读、最后消息、时间、搜索）、5 秒轮询、群聊 |
+| Переписка · 对话 | Пузыри сообщений, разделители даты, `✓/✓✓`, «печатает…», пагинация истории, удаление по долгому нажатию, повтор отправки, кнопка «вниз» · 消息气泡、日期分隔、已读回执、正在输入、历史分页、长按删除、失败重发、回到底部 |
+| Группы · 群聊 | Создание группы (название + участники), сообщения с авторами, `✓✓ N/M`, переименование, выход/удаление, счётчик участников · 建群、群消息、作者名、已读人数、改名、退群/解散、成员计数 |
+| Контакты · 联系人 | Адресная книга по буквам, онлайн-статус, поиск по имени и `@username`, добавление/удаление · 按字母分组的通讯录、在线状态、按姓名和用户名搜索、添加/删除 |
+| Профиль · 资料 | Профиль, редактирование (имя, «о себе», цвет аватара), смена пароля, «О приложении» · 资料页、编辑昵称/简介/头像色、修改密码、关于页 |
+| Интерфейс · 界面 | Заставка, светлая/тёмная/системная тема, **русско-китайский интерфейс**, пустые и ошибочные состояния, повтор · 启动页、明暗/跟随系统主题、俄中双语、空态/错误态/重试 |
 
-> 实时性说明：后端只允许 5 个依赖，不能引入 Channels/Daphne，因此“实时”用**短轮询**实现
-> （聊天页 2.5 秒、列表 5 秒），单次请求同时取回新消息、对方已读位置和输入状态。
+> **Реальное время:** бэкенд ограничен пятью зависимостями, поэтому вместо Channels/Daphne
+> используется короткий опрос: чат — 2,5 с, списки — 5 с. Один запрос `sync` возвращает
+> новые сообщения, статус «печатает» и позицию прочтения.
+>
+> **实时机制：** 后端只允许 5 个依赖，所以不用 Channels/Daphne，而是短轮询：聊天页 2,5 秒，
+> 列表 5 秒。一次 `sync` 请求同时返回新消息、输入状态和已读位置。
 
 ---
 
-## 界面预览
+## Скриншоты · 界面截图
 
-真机 / 模拟器实拍（**俄中双语**：短标签用 `Русский · 中文`，说明文字分两行）：
+Снято на эмуляторе Pixel 5:
 
-| 登录 | 聊天列表 | 聊天 |
+| Вход · 登录 | Чаты · 聊天 | Переписка · 对话 |
 | --- | --- | --- |
 | ![](docs/screens/login.png) | ![](docs/screens/chats-light.png) | ![](docs/screens/chat-light.png) |
 
-| 通讯录 | 设置（深色） | 聊天（深色） |
+| Контакты · 联系人 | Настройки (тёмная) · 设置 | Чат (тёмный) · 深色聊天 |
 | --- | --- | --- |
 | ![](docs/screens/contacts-light.png) | ![](docs/screens/settings-dark.png) | ![](docs/screens/chat-dark.png) |
 
-| 群聊 | 群资料 |
+| Групповой чат · 群聊 | О группе · 群信息 |
 | --- | --- |
 | ![](docs/screens/group-chat.png) | ![](docs/screens/group-info.png) |
 
-网页原型（Django 页面清单与登录页）：
+Веб-прототипы (список страниц и страница входа):
 
-| 页面清单 `/` | 原型页 `/login/` |
+| Список страниц `/` · 页面清单 | Прототип `/login/` · 登录原型 |
 | --- | --- |
 | ![](docs/screens/web-index.png) | ![](docs/screens/web-login.png) |
 
 ---
 
-## 技术栈
+## Технологии · 技术栈
 
-| 层 | 技术 |
+| Слой · 层 | Стек · 技术 |
 | --- | --- |
-| 后端 | Django 5.2、Django REST Framework 3.16、SQLite、DRF Token 认证 |
-| 序列化 | `djangorestframework-camel-case`（Python 端 snake_case ↔ 客户端 camelCase） |
-| 前端 | React Native 0.89（新架构默认开启）、Hermes、TypeScript 6 |
-| 状态 | Redux Toolkit + RTK Query（接口缓存、轮询、失效标签） |
-| 导航 | React Navigation 7（native-stack + bottom-tabs） |
-| 构建 | Gradle + Kotlin，Release 仅打包 `arm64-v8a` + `x86_64` |
+| Бэкенд · 后端 | Django 5.2, Django REST Framework 3.16, SQLite, DRF TokenAuthentication |
+| Сериализация · 序列化 | `djangorestframework-camel-case` (snake_case ↔ camelCase) |
+| Клиент · 前端 | React Native 0.89 (новая архитектура), Hermes, TypeScript 6 |
+| Состояние · 状态 | Redux Toolkit, RTK Query (кэш, polling, теги) |
+| Навигация · 导航 | React Navigation 7 (native-stack + bottom-tabs) |
+| Сборка · 构建 | Gradle 9.4.1, Kotlin, NDK 28, JDK 17 |
+
+Зависимости бэкенда строго пять (`backend/requirements.txt`): Django, djangorestframework,
+djangorestframework-camel-case, sqlparse, tzdata.
 
 后端依赖严格为 5 个（`backend/requirements.txt`）：Django、djangorestframework、
 djangorestframework-camel-case、sqlparse、tzdata。
 
 ---
 
-## 目录结构
+## Структура проекта · 项目结构
 
 ```
 PulseChat/
 ├── backend/
 │   ├── config/            # settings / urls / wsgi / asgi
 │   ├── api/
-│   │   ├── models.py      # User, Contact, Chat, Message, Group*
+│   │   ├── models.py      # User, Contact, Chat, Message, Group* (7 таблиц)
 │   │   ├── serializers.py
-│   │   ├── views.py       # 全部接口（含轮询 sync）
-│   │   ├── authentication.py  # Token + last_seen 心跳
-│   │   ├── middleware.py  # 手写 CORS（不额外加依赖）
-│   │   ├── tests.py       # 50 个 API 测试
+│   │   ├── views.py       # API, в том числе sync
+│   │   ├── authentication.py  # Token + last_seen
+│   │   ├── middleware.py  # CORS без дополнительных зависимостей
+│   │   ├── tests.py       # 50 API-тестов
 │   │   └── management/commands/seed_demo.py
-│   ├── pages/             # 16 个页面原型（路由 + 视图 + 模板）
-│   │   ├── registry.py    # 页面清单：地址/视图/描述/API
-│   │   ├── views.py
-│   │   ├── urls.py
-│   │   ├── templates/pages/
-│   │   └── tests.py       # 6 个路由测试
-│   ├── requirements.txt
-│   └── manage.py
+│   ├── pages/             # 16 веб-прототипов (маршруты + шаблоны)
+│   └── requirements.txt
 ├── mobile/
-│   ├── App.tsx            # Provider + 启动恢复会话
+│   ├── App.tsx            # Provider + восстановление сессии
 │   ├── src/
-│   │   ├── api/api.ts     # RTK Query 全部端点
-│   │   ├── store/         # auth / settings slice + 持久化
-│   │   ├── screens/       # 13 个页面
-│   │   ├── components/    # 设计系统组件
+│   │   ├── api/api.ts     # RTK Query: 28 эндпоинтов
+│   │   ├── store/         # auth / settings + сохранение
+│   │   ├── screens/       # 16 экранов
+│   │   ├── components/    # Avatar, Button, MessageBubble, TextField, Rows
 │   │   ├── navigation/
-│   │   ├── theme/         # 浅色/深色色板
+│   │   ├── theme/         # светлая и тёмная палитры
 │   │   └── i18n/strings.ts
 │   └── android/
-└── docs/
-    ├── api.md             # 接口说明
-    ├── pages.md           # 页面清单与路由（作业用）
-    ├── Страницы-приложения.docx  # 同一份清单的 Word 版
-    ├── Модели-приложения.docx    # 模型章节报告（ER 图 + 字段表）
-    ├── Шаблоны-страниц.docx      # 模板章节报告（模板 + 数据 + 截图）
-    ├── Пользователи-приложения.docx  # 用户角色 + 用例图
-    ├── Презентация-Пульс.pptx    # 答辩 PPT（15 页，双语）
-    ├── Проектирование.docx       # 设计章节：用例图 + 部署图 + 数据库图
-    ├── Пояснительная-записка-Пульс.docx  # 课程设计说明书（26 页）
-    ├── Пояснительная-записка-Пульс.pdf   # 同一份说明书的 PDF
-    ├── Задание-1-Интерфейс.docx  # 界面绘制作业：12 个线框图 + 导航图
-    ├── Задание-1-Интерфейс.pdf   # 同一份作业的 PDF
-    ├── Задание-2-Верстка.docx    # 排版作业：12 个界面对照 + 代码
-    ├── Задание-2-Верстка.pdf     # 同一份作业的 PDF
-    ├── Задание-3-Подключение-к-серверу.docx  # 连接服务器：API、请求与日志
-    ├── Задание-3-Подключение-к-серверу.pdf   # 同一份作业的 PDF
-    ├── Задание-4-Redux.docx      # Redux Toolkit 作业：стор, слайсы, RTK Query
-    ├── Задание-4-Redux.pdf       # 同一份作业的 PDF
-    ├── screens/wireframes/       # 线框图 PNG（12 张 + карта экранов）
-    ├── APK-установка.md          # APK 安装说明
-    ├── data-model.md      # 数据模型
-    ├── screens.md         # 页面说明（俄语，可直接放进报告）
-    ├── demo-script.md     # 答辩演示脚本
-    ├── dev-hot-reload.md  # 真机热更新（Fast Refresh）步骤
-    └── qa.md              # 验证记录
+├── docs/                  # отчёты, задания, пояснительная записка
+└── dist/                  # готовые APK
 ```
 
 ---
 
-## 快速开始
+## Быстрый старт · 快速开始
 
-### 1. 后端
+### 1. Бэкенд · 后端
 
 ```bash
 cd backend
@@ -136,135 +120,176 @@ python -m venv .venv
 .venv\Scripts\activate          # Windows
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py seed_demo      # 演示账号和聊天记录
+python manage.py seed_demo      # демо-аккаунты и переписка
 python manage.py runserver 0.0.0.0:8000
 ```
 
-`runserver 0.0.0.0` 是必须的：真机需要通过局域网访问后端。
+`0.0.0.0` обязателен: реальный телефон обращается к серверу по локальной сети.
+必须使用 `0.0.0.0`：真机需要通过局域网访问后端。
 
-### 2. 前端
+### 2. Клиент · 前端
 
 ```bash
 cd mobile
 npm install
 npm start                       # Metro
-npm run android                 # 另开终端
+npm run android                 # в отдельном терминале
 ```
 
-开发时（改代码保存即生效）请走 debug 包 + Metro，详细步骤见
-[`docs/dev-hot-reload.md`](docs/dev-hot-reload.md)：`adb reverse tcp:8081` + `npm run android`，
-App 内服务器地址填 `http://127.0.0.1:8000` 即可全部走 USB，不依赖 Wi-Fi。
+Для разработки (сохранение кода сразу применяется) используйте debug-сборку и Metro:
+`adb reverse tcp:8081` + `npm run android`, в приложении укажите адрес
+`http://127.0.0.1:8000` — всё пойдёт по USB. Подробно: [`docs/dev-hot-reload.md`](docs/dev-hot-reload.md).
 
-- Android 模拟器：默认 API 地址 `http://10.0.2.2:8000` 指向宿主机，无需配置。
-- 真机：登录页点「Настройки сервера」，填本机局域网地址（如 `http://192.168.1.10:8000`），
-  保存后立即生效。手机与电脑需同一 Wi-Fi。
+Для разработки (热更新) 请用 debug 包 + Metro：`adb reverse tcp:8081`，
+App 内服务器地址填 `http://127.0.0.1:8000`，全部走 USB，不依赖 Wi-Fi。
+详细步骤见 [`docs/dev-hot-reload.md`](docs/dev-hot-reload.md)。
 
-### 3. 演示账号
+- Эмулятор Android: API по умолчанию `http://10.0.2.2:8000`.
+- Телефон: на экране входа «Настройки сервера» → адрес компьютера, например `http://192.168.1.10:8000`.
+- 模拟器默认 `http://10.0.2.2:8000`；真机在登录页「服务器设置」填电脑局域网 IP。
 
-| 用户名 | 密码 |
+### 3. Демо-аккаунты · 演示账号
+
+| Логин · 用户名 | Пароль · 密码 |
 | --- | --- |
 | anna / ivan / mark / elena / polina | `demo12345` |
-| admin（`seed_demo --admin`） | `admin12345` |
+| admin (`seed_demo --admin`) | `admin12345` |
 
 ---
 
-## 网页原型（课程作业：страницы приложения）
+## Веб-прототипы · 网页原型
 
-在 `backend/pages/` 里，按「一页 = 一个路由 + 一个视图原型」的形式给 16 个界面建了服务端原型：
+В `backend/pages/` — 16 серверных прототипов экранов: «один экран = маршрут + представление».
+入口：<http://127.0.0.1:8000/> — таблица всех страниц, адресов, представлений и API.
+Примеры: `/login/`, `/chats/`, `/chat/1/`, `/group/1/info/`.
+Каждая страница показывает заголовок, URL, имя представления, описание и схему блоков.
 
-- 入口：<http://127.0.0.1:8000/>（所有页面、地址、视图、对应 API 的表格）
-- 例如 <http://127.0.0.1:8000/login/>、<http://127.0.0.1:8000/chats/>、<http://127.0.0.1:8000/chat/1/>
-- 每个页面显示：标题、URL、视图名、说明、界面区块示意图、涉及的 API
+在 `backend/pages/` 里有 16 个服务端页面原型，每个界面对应一个路由和视图；
+入口 <http://127.0.0.1:8000/> 列出全部页面、地址、视图和 API。
 
-页面清单同时导出为：
+Список страниц: [`docs/pages.md`](docs/pages.md) и `docs/Страницы-приложения.docx`.
 
-- [`docs/pages.md`](docs/pages.md) — Markdown 表格
-- `docs/Страницы-приложения.docx` — 可直接提交的 Word 版
-
-```bash
-cd backend
-python manage.py test pages      # 6 个路由测试
-```
-
-`api/` 的 JSON 接口保持不变，`/api/` 仍然给 React Native 客户端使用。
+`api/` остаётся JSON API для мобильного клиента.
 
 ---
 
-## 测试与检查
+## Тесты · 测试
 
 ```bash
-# 后端：56 个测试（50 API + 6 页面路由，MD5 哈希，0.6 秒跑完）
+# Бэкенд: 59 тестов (50 API + 9 страниц)
 cd backend
 python manage.py test api --settings=config.settings_test
+python manage.py test pages
 
-# 前端：类型检查
+# Клиент: типы и сборка бандла
 cd mobile
 npm run typecheck
-
-# 前端：打包校验（验证所有 import 可解析）
 npm run bundle:android
 ```
 
+Все 59 автотестов проходят. 59 个自动测试全部通过。
+
 ---
 
-## 打包 Release APK（仅 arm64-v8a + x86_64）
+## APK · 安装包
+
+APK собирается по ABI и сжатием нативных библиотек:
 
 ```bash
 cd mobile/android
 ./gradlew assembleRelease
-# 产物：app/build/outputs/apk/release/app-release.apk
+# app/build/outputs/apk/release/app-arm64-v8a-release.apk
+# app/build/outputs/apk/release/app-x86_64-release.apk
 ```
 
-已在本机验证：`BUILD SUCCESSFUL`，APK 37.4 MB，`lib/` 下只有 `arm64-v8a` 与 `x86_64`
-（26 个 `.so`）。构建产物同时复制到了 `dist/PulseChat-1.0.0-arm64-x86_64.apk`。
-安装：`adb install -r dist/PulseChat-1.0.0-arm64-x86_64.apk`。
+| Файл · 文件 | Размер · 大小 | Назначение · 用途 |
+| --- | --- | --- |
+| `dist/PulseChat-1.0.0-arm64.apk` | 13,6 МБ | телефоны · 手机 |
+| `dist/PulseChat-1.0.0-x86_64.apk` | 13,9 МБ | эмулятор · 模拟器 |
+| `dist/PulseChat-1.0.0-arm64-x86_64.apk` | 37,4 МБ | универсальный · 通用包 |
 
-ABI 限定在两处，改其中一处不会漏：
+Установка / 安装: `adb install -r dist/PulseChat-1.0.0-arm64.apk`.
+Инструкция: [`docs/APK-установка.md`](docs/APK-установка.md).
 
-1. `android/gradle.properties` → `reactNativeArchitectures=arm64-v8a,x86_64`
-2. `android/app/build.gradle` → `defaultConfig.ndk.abiFilters "arm64-v8a", "x86_64"`
+Release сейчас подписан debug-ключом (для демонстрации). Для магазина нужен свой keystore
+и AAB; `usesCleartextTraffic` для HTTPS-сервера следует отключить.
+目前使用 debug 签名（演示够用）；上架需自有签名和 AAB，并关闭明文 HTTP。
 
-如果网络访问 Maven Central 很慢，`android/settings.gradle` 里已经把依赖仓库固定为
-顺序：`google()` → 阿里云 Maven 镜像 → `mavenCentral()`，并把 HTTP 超时放宽到 15 分钟
-（`react-android` 单个 AAR 约 160 MB）。网络正常时可以删掉镜像那一行。
-`gradle.properties` 里的 `react.internal.reactNativeMavenMirrorEnabled=false` 也是同一原因：
-RN 官方镜像 `repo.reactnative.dev` 在部分网络下连不上，改从 Maven Central 取包。
-
-Release 目前复用 debug 签名（课程演示够用）。正式发布前请生成自己的 keystore 并替换
-`signingConfigs.release`；同时把 `manifestPlaceholders` 里的 `usesCleartextTraffic` 改为
-`false` 并给后端配置 HTTPS。
-
-`minSdkVersion` 设为 26（Android 8.0），与文档中的非功能需求一致。
+`minSdkVersion` = 26 (Android 8.0) — как в нефункциональных требованиях.
 
 ---
 
-## 设计决定（可写进报告）
+## Курсовые материалы · 课程作业材料
 
-1. **没有 WebSocket**：依赖被限制为 5 个包，不能上 ASGI/Channels。改用单接口
-   `GET /api/chats/{id}/sync/?afterId=N`，一次返回新消息 + 对方已读位置 + 输入状态，
-   2.5 秒一轮。代价是延迟上限 2.5 秒，收益是实现简单、可水平扩展、断网恢复自然。
-2. **聊天对唯一性**：`Chat` 用 `user_a`/`user_b` 两个外键并按 id 排序存储，
-   配合唯一约束，保证一对用户只有一条会话，避免 M2M 去重逻辑。
-3. **添加联系人即双向**：`Contact` 是单向记录，添加时同时写入两条；
-   首次发消息或打开聊天也会自动补全双向联系人（符合“发过消息就是联系人”的直觉）。
-4. **令牌轮换**：修改密码会删除旧 Token 并下发新 Token，其他设备立即失效。
-5. **消息状态**：`read_at` 为空的对方消息计入未读数；`✓✓` 由 sync 返回的
-   `peerReadUpTo` 推导，无需为每条消息单独请求。
-6. **乐观发送**：本地先插入临时消息（负 id），失败标红并可重发；
-   轮询比 POST 响应快时用「同文本 + 15 秒窗口」去重。
-7. **camelCase 边界**：Python 代码全部 snake_case，渲染器统一转 camelCase；
-   查询参数不吃这个转换，所以后端同时接受 `afterId` 和 `after_id`。
+| Раздел · 内容 | Файлы · 文件 |
+| --- | --- |
+| Страницы приложения · 页面清单 | [`docs/pages.md`](docs/pages.md), `docs/Страницы-приложения.docx` |
+| Модели · 数据模型 | `docs/Модели-приложения.docx`, [`docs/data-model.md`](docs/data-model.md) |
+| Шаблоны страниц · 页面模板 | `docs/Шаблоны-страниц.docx` |
+| Пользователи и роли · 用户角色 | `docs/Пользователи-приложения.docx` |
+| Проектирование · 设计 | `docs/Проектирование.docx` |
+| Пояснительная записка · 课程设计说明书 | `docs/Пояснительная-записка-Пульс.docx` (+ PDF) |
+| Презентация к защите · 答辩 PPT | `docs/Презентация-Пульс.pptx` |
+| Задание №1 «Рисование интерфейса» · 界面绘制 | `docs/Задание-1-Интерфейс.docx` (+ PDF) |
+| Задание №2 «Вёрстка» · 界面排版 | `docs/Задание-2-Верстка.docx` (+ PDF) |
+| Задание №3 «Подключение к серверу» · 连接服务器 | `docs/Задание-3-Подключение-к-серверу.docx` (+ PDF) |
+| Задание №4 «Redux» · Redux | `docs/Задание-4-Redux.docx` (+ PDF) |
+| APK · 安装说明 | [`docs/APK-установка.md`](docs/APK-установка.md) |
+| Сценарий демонстрации · 演示脚本 | [`docs/demo-script.md`](docs/demo-script.md) |
+| QA · 验证记录 | [`docs/qa.md`](docs/qa.md) |
 
 ---
 
-## 已知限制 / 可继续扩展
+## Проектные решения · 设计决定
 
-- 无附件、语音、群聊（文档中列为范围外）。
-- 轮询在消息量大时不如长连接省电；可替换为 SSE（仍无需额外依赖）。
-- 删除联系人是级联删除会话与消息；更稳妥的做法是软删除或“仅从列表隐藏”。
-- 用户搜索为 Python 侧大小写折叠（SQLite 的 `LIKE` 只折叠 ASCII），
-  用户量上万时应改为 `pg_trgm`/全文索引。
-- Release 签名用的是 debug keystore。
-- `@react-native-async-storage/async-storage` 固定在 2.x：3.x 的 KSP 与 AGP 9 + Kotlin 2.3
-  不兼容，会在 `kspReleaseKotlin` 任务上报错。
-- 未在真机/模拟器上跑过（本机没有连接设备），UI 通过 TypeScript 检查和 Metro 打包验证。
+1. **Без WebSocket:** лимит в пять зависимостей не позволяет ASGI/Channels. Вместо этого
+   `GET /api/chats/{id}/sync/?afterId=N` возвращает новые сообщения, `peerTyping` и
+   `peerReadUpTo`; чат опрашивается каждые 2,5 с. Плата — задержка до 2,5 с,
+   выигрыш — простая реализация и устойчивость к разрывам.
+   不使用 WebSocket，改用 `sync` 轮询。
+2. **Один чат на пару:** `Chat` хранит `user_a`/`user_b` в порядке возрастания id и
+   имеет уникальное ограничение; `Chat.between(a, b)` использует `get_or_create`.
+   每对用户只有一个聊天，按 id 排序并加唯一约束。
+3. **Симметричные контакты:** `Contact` — односторонняя запись, добавление создаёт
+   две записи; при первом сообщении контакты создаются автоматически.
+   联系人双向写入；首次发消息自动补全。
+4. **Ротация токена:** смена пароля удаляет старый токен и выдаёт новый.
+   改密码后旧 Token 失效。
+5. **Статусы сообщений:** `read_at` пустой — сообщение не прочитано; `✓✓` вычисляется
+   по `peerReadUpTo` из `sync`, без отдельного запроса на каждое сообщение.
+   `✓✓` 由 `sync` 返回的 `peerReadUpTo` 推导。
+6. **Оптимистичная отправка:** временное сообщение с отрицательным id, при ошибке —
+   красная пометка и «Повторить»; дубли отсекаются по тексту и окну 15 с.
+   本地先插入临时消息，失败可重发，按文本和时间窗去重。
+7. **Граница camelCase:** Python-код использует snake_case, рендерер переводит JSON
+   в camelCase; параметры запроса не конвертируются, поэтому бэкенд принимает и
+   `afterId`, и `after_id`.
+
+---
+
+## Ограничения · 已知限制
+
+- Нет вложений, голосовых сообщений, push-уведомлений; портретная ориентация.
+  无附件、语音、推送通知；仅竖屏。
+- Опрос расходует больше батареи, чем long-poll/SSE; при необходимости легко
+  заменить на SSE (без новых зависимостей).
+  轮询比长连接耗电，但实现简单，可换 SSE。
+- Удаление контакта каскадно удаляет чат и сообщения.
+  删除联系人会级联删除聊天和消息。
+- Поиск людей использует `casefold` на Python (SQLite `LIKE` сворачивает только ASCII).
+  用户搜索在 Python 侧做大小写折叠。
+- Release-сборка использует debug keystore.
+  Release 使用 debug 签名。
+- `@react-native-async-storage/async-storage` зафиксирован на 2.2.0: 3.x несовместим
+  с Kotlin 2.3 / AGP 9 (KSP).
+  AsyncStorage 固定在 2.2.0。
+- Проверено на эмуляторе Pixel 5 (Android 13); на физическом телефоне при необходимости
+  укажите адрес сервера на экране входа.
+  已在 Pixel 5 模拟器上验证；真机请在登录页设置服务器地址。
+
+---
+
+## Лицензия · 许可
+
+Учебный проект, ПРИк-223, 2026. Свободно используется в учебных целях.
+课程项目，ПРИк-223，2026；仅用于教学。
