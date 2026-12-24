@@ -1,0 +1,61 @@
+﻿@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 22
+skinparam nodesep 40
+skinparam ranksep 55
+skinparam node {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam component {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam artifact {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam database {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam note {
+  BackgroundColor White
+  BorderColor Black
+}
+title Диаграмма развертывания (описательный уровень) — приложение «Пульс»
+
+node "Клиентское устройство\nAndroid 8.0+" as client <<device>> {
+  artifact "PulseChat-1.0.0-arm64.apk" as apk <<artifact>> {
+    component "Мобильный клиент\nReact Native 0.89 · Hermes\n(экраны, RTK Query)" as app <<component>>
+  }
+}
+
+node "Сервер (ПК)" as server <<device>> {
+  node "Django 5.2 / Python 3.12\nrunserver :8000" as django <<execution environment>> {
+    component "REST API\n/api/ · Token" as api <<component>>
+    component "Веб-прототипы\n/ · 16 страниц" as pages <<component>>
+    component "Django Admin\n/admin/" as admin <<component>>
+  }
+  database "SQLite\nфайл db.sqlite3" as db <<database>>
+}
+
+client "1..*" -- "1" server : HTTP/JSON :8000\n(TCP, без HTTPS)
+api ..> db : SQLite\n(Django ORM) <<uses>>
+pages ..> db : <<uses>>
+admin ..> db : <<uses>>
+
+note bottom of client
+  Смартфон или эмулятор Android.
+  Эмулятор на том же ПК использует 10.0.2.2:8000.
+  Телефон по USB — adb reverse tcp:8000.
+end note
+note bottom of server
+  SQLite — встроенная БД, файл на сервере,
+  а не отдельный узел. HTTPS не используется.
+end note
+@enduml
+
+

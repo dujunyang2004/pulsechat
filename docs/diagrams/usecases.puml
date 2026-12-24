@@ -1,0 +1,75 @@
+﻿@startuml
+left to right direction
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam nodesep 14
+skinparam ranksep 28
+skinparam usecase {
+  BackgroundColor White
+  BorderColor Black
+  ArrowColor Black
+}
+skinparam actor {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam rectangle {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam note {
+  BackgroundColor White
+  BorderColor Black
+}
+title Диаграмма прецедентов — приложение «Пульс»
+
+actor "Гость" as guest
+actor "Пользователь" as user
+actor "Создатель группы" as owner
+actor "Администратор" as admin
+
+owner --|> user
+
+rectangle "Приложение «Пульс» (REST API + мобильный клиент)" {
+  usecase "Регистрация" as uc_reg
+  usecase "Вход" as uc_login
+  usecase "Выход из аккаунта" as uc_logout
+  usecase "Просмотр и редактирование\nпрофиля" as uc_edit
+  usecase "Смена пароля" as uc_pass
+  usecase "Управление контактами\n(поиск, просмотр, добавление, удаление)" as uc_contacts
+  usecase "Просмотр списка чатов и групп" as uc_chats
+  usecase "Личная переписка\n(отправка, чтение, удаление своих)" as uc_dm
+  usecase "Создание группы" as uc_newgroup
+  usecase "Групповой чат\n(отправка, чтение, участники)" as uc_gc
+  usecase "Информация о группе" as uc_ginfo
+  usecase "Выход из группы" as uc_gleave
+  usecase "Переименование группы" as uc_grename
+  usecase "Удаление группы" as uc_gdelete
+  usecase "Настройка приложения\n(тема, адрес сервера)" as uc_settings
+  usecase "Администрирование данных\n(Django Admin: пользователи,\nконтакты, чаты, сообщения)" as uc_admin
+  note right of uc_gleave
+    Создатель группы не может выйти —
+    только удалить группу
+  end note
+}
+
+guest -- uc_reg
+guest -- uc_login
+user -- uc_logout
+user -- uc_edit
+user -- uc_pass
+user -- uc_contacts
+user -- uc_chats
+user -- uc_dm
+user -- uc_newgroup
+user -- uc_gc
+user -- uc_ginfo
+user -- uc_gleave
+user -- uc_settings
+owner -- uc_grename
+owner -- uc_gdelete
+admin -- uc_admin
+@enduml
+

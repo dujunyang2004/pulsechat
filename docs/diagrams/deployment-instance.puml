@@ -1,0 +1,48 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 15
+skinparam nodesep 40
+skinparam ranksep 55
+skinparam node {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam artifact {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam database {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam note {
+  BackgroundColor White
+  BorderColor Black
+}
+title Диаграмма развертывания (экземплярный уровень) — приложение «Пульс»
+
+node "Смартфон Android\n(устройство пользователя)" as phone <<device>> {
+  artifact "PulseChat-1.0.0-arm64.apk" as apk <<artifact>>
+}
+
+node "ПК (Windows)\nлокальный сервер" as pc <<device>> {
+  node "Django 5.2\nrunserver 0.0.0.0:8000" as django <<execution environment>> {
+    component "REST API /api/" as api <<component>>
+    component "Django Admin /admin/" as admin <<component>>
+    component "Веб-прототипы /" as pages <<component>>
+  }
+  database "SQLite\ndb.sqlite3" as db <<database>>
+}
+
+phone -- pc : HTTP/JSON :8000\n(Wi-Fi или USB adb reverse)
+api ..> db : Django ORM
+admin ..> db : Django ORM
+pages ..> db : Django ORM
+
+note right of phone
+  Эмулятор Pixel 5 работает на этом же ПК
+  и обращается к серверу по адресу 10.0.2.2:8000.
+end note
+@enduml

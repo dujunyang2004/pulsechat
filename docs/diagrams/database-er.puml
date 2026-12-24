@@ -1,0 +1,120 @@
+﻿@startuml
+hide circle
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 24
+skinparam linetype ortho
+skinparam nodesep 45
+skinparam ranksep 60
+skinparam entity {
+  BackgroundColor White
+  BorderColor Black
+}
+skinparam note {
+  BackgroundColor White
+  BorderColor Black
+  FontSize 12
+}
+title Схема базы данных — приложение «Пульс» (SQLite, 7 предметных таблиц)
+
+entity "api_user\n(User)" as user {
+  * id : bigint <<PK>>
+  --
+  * username : varchar(150) <<UNIQUE>>
+  * password : varchar(128)
+  first_name : varchar(150)
+  last_name : varchar(150)
+  email : varchar(254)
+  * is_staff : boolean
+  * is_superuser : boolean
+  * is_active : boolean
+  * date_joined : datetime
+  last_login : datetime (NULL)
+  nickname : varchar(40)
+  bio : varchar(160)
+  * avatar_color : varchar(7)
+  * last_seen : datetime
+}
+
+entity "api_contact\n(Contact)" as contact {
+  * id : bigint <<PK>>
+  --
+  * owner_id : bigint <<FK>>
+  * person_id : bigint <<FK>>
+  * created_at : datetime
+}
+
+entity "api_chat\n(Chat)" as chat {
+  * id : bigint <<PK>>
+  --
+  * user_a_id : bigint <<FK>>
+  * user_b_id : bigint <<FK>>
+  * created_at : datetime
+  typing_a_at : datetime (NULL)
+  typing_b_at : datetime (NULL)
+}
+
+entity "api_message\n(Message)" as message {
+  * id : bigint <<PK>>
+  --
+  * chat_id : bigint <<FK>>
+  * sender_id : bigint <<FK>>
+  * text : text
+  * created_at : datetime
+  read_at : datetime (NULL)
+}
+
+entity "api_group\n(Group)" as grp {
+  * id : bigint <<PK>>
+  --
+  * title : varchar(60)
+  * avatar_color : varchar(7)
+  * owner_id : bigint <<FK>>
+  * created_at : datetime
+}
+
+entity "api_groupmember\n(GroupMember)" as member {
+  * id : bigint <<PK>>
+  --
+  * group_id : bigint <<FK>>
+  * user_id : bigint <<FK>>
+  * joined_at : datetime
+  * last_read_message_id : bigint (default 0)
+}
+
+entity "api_groupmessage\n(GroupMessage)" as gmsg {
+  * id : bigint <<PK>>
+  --
+  * group_id : bigint <<FK>>
+  * sender_id : bigint <<FK>>
+  * text : text
+  * created_at : datetime
+}
+
+note top of user
+  Поля password, first_name, last_name, email,
+  is_staff, is_superuser, is_active, date_joined,
+  last_login унаследованы от AbstractUser.
+end note
+note right of contact : UNIQUE(owner_id, person_id)\nCHECK owner_id <> person_id\nДобавление создаёт две записи (A→B, B→A)
+note right of chat : UNIQUE(user_a_id, user_b_id)\nCHECK user_a_id < user_b_id
+note bottom of message : Индексы: (chat_id, id),\n(chat_id, read_at)
+note bottom of member : UNIQUE(group_id, user_id)\nlast_read_message_id — логический указатель\nна GroupMessage.id (не FK)
+note bottom of gmsg : Индекс: (group_id, id)
+
+user ||--o{ contact
+user ||--o{ contact
+user ||--o{ chat
+user ||--o{ chat
+chat ||--o{ message
+user ||--o{ message
+user ||--o{ grp
+grp ||--o{ member
+user ||--o{ member
+grp ||--o{ gmsg
+user ||--o{ gmsg
+@enduml
+
+
+
